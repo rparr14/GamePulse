@@ -1,0 +1,28 @@
+# Python cache
+__pycache__/
+*.pyc
+
+# Virtual environments
+.venv/
+venv/
+
+# Environment variables and API keys
+.env
+
+# Data files
+data/raw/*
+data/processed/*
+
+# Database files
+*.db
+*.sqlite
+*.duckdb
+
+# Jupyter Notebook checkpoints
+.ipynb_checkpoints/
+
+# Testing cache
+.pytest_cache/
+
+# Editor settings
+.vscode/
