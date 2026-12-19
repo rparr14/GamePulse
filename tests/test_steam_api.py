@@ -1,8 +1,9 @@
 import pytest
 import requests
+import json
 from unittest.mock import patch, Mock, call
 
-from src.extraction.steam_api import fetch_reviews
+from src.extraction.steam_api import fetch_reviews, save_reviews
 
 @pytest.fixture
 def expected_data():
@@ -26,6 +27,7 @@ def fake_response(expected_data):
         "response":expected_data
     }
     return fake_response
+
 
 
 def test_successful_request(expected_data, fake_response):
@@ -120,3 +122,73 @@ def test_exhausted_retries():
         assert result is None
         assert mock_get.call_count == 4
         assert mock_sleep.call_args_list == [call(2), call(4), call(8)]
+
+def test_save_reviews(expected_data, tmp_path):
+    appid = 553850
+    file_path = save_reviews(expected_data, appid, root=tmp_path)
+    assert file_path is not None
+    assert file_path.exists()
+    assert file_path.suffix ==  ".json"
+    assert file_path.parent.name == str(appid)
+
+    with open(file_path, "r", encoding="utf-8") as file:
+        saved_data = json.load(file)
+    metadata = saved_data["metadata"]
+
+    assert metadata["appid"] == appid
+    assert metadata["review_count"] == len(expected_data["reviews"])
+    assert metadata["source"] == "Steam"
+    assert metadata["language"] == "english"
+
+    assert saved_data["data"] == expected_data
+    
+def test_file_versioning(expected_data, tmp_path):
+    appid = 553850
+    file_path_one = save_reviews(expected_data, appid, root=tmp_path)
+    file_path_two = save_reviews(expected_data, appid, root=tmp_path)
+
+    assert file_path_one is not None
+    assert file_path_one.exists()
+
+    assert file_path_two is not None
+    assert file_path_two.exists()
+
+    assert file_path_one != file_path_two
+
+    f1_directory = file_path_one.parent
+    f2_directory = file_path_two.parent
+
+    assert f1_directory == f2_directory
+
+    files = list(f1_directory.glob("*.json"))
+    assert len(files) == 2
+
+def test_save_permission_error(expected_data, tmp_path):
+    appid = 553850
+    with patch("builtins.open") as mock_open:
+        mock_open.side_effect = PermissionError("Simulated permission error")
+        results = save_reviews(expected_data, appid, root=tmp_path)
+        assert results is None
+        assert mock_open.call_count == 1
+
+        files = list(tmp_path.rglob("*.json"))
+        assert len(files) == 0
+        
+def test_save_os_error(expected_data, tmp_path):  
+    appid = 553850
+    with patch("builtins.open") as mock_open:
+        mock_open.side_effect = OSError("Simulated OS error")
+        results = save_reviews(expected_data, appid, root=tmp_path)
+        assert results is None
+        assert mock_open.call_count == 1
+
+        files = list(tmp_path.rglob("*.json"))
+        assert len(files) == 0
+
+def test_save_type_error(expected_data, tmp_path):  
+    appid = 553850
+    with patch("src.extraction.steam_api.json.dump") as mock_dump:
+        mock_dump.side_effect = TypeError("Simulated type error")
+        results = save_reviews(expected_data, appid, root=tmp_path)
+        assert results is None
+        assert mock_dump.call_count == 1

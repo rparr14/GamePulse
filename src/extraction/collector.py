@@ -1,4 +1,4 @@
-from src.extraction.steam_api import fetch_reviews
+from src.extraction.steam_api import fetch_reviews, save_reviews
 import time
 
 def collect_reviews(appid, target_count=1000, batch_size=100, delay=1):
@@ -91,4 +91,15 @@ def collect_reviews(appid, target_count=1000, batch_size=100, delay=1):
     return result
 
 if __name__ == "__main__":
-    reviews = collect_reviews(553850, 500, 100, 1)
+    appid = 553850
+
+    reviews = collect_reviews(appid, target_count=10000)
+
+    if reviews is  None or not reviews["reviews"]:
+        print("Failed to collect reviews")
+    else:
+        file_path = save_reviews(reviews, appid)
+        if file_path is not None:
+            print("reviews saved successfuly")
+        else:
+            print("reviews failed to save")
