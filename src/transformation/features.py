@@ -42,4 +42,16 @@ def engineer_features(df):
         right=False
     )
 
+    df_copy["review_data"] = df_copy["created_at"].dt.date
+
+    hardware_columns = [
+        "cpu_name",
+        "gpu_name",
+        "system_ram_mb",
+        "vram_mb",
+        "operating_system"
+    ]
+
+    df_copy["has_hardware_data"] = df_copy[hardware_columns].notna().any(axis=1)
+
     return df_copy

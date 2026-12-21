@@ -87,7 +87,7 @@ def save_reviews(data, appid, source="Steam", language="english", root=None):
         }
         
         
-        root = Path(__file__).resolve().parents[2] if root is None else root
+        root = Path(__file__).resolve().parents[2] if root is None else Path(root)
         directory = root/"data"/"raw"/str(appid)
         directory.mkdir(parents=True, exist_ok=True)
         file_path = directory/f"reviews_{formated}.json"

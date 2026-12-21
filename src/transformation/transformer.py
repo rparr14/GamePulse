@@ -2,6 +2,7 @@ import pandas as pd
 from src.transformation.loader import load_dataset
 from src.transformation.validator import validate_reviews
 from src.transformation.features import engineer_features
+from src.transformation.storage import save_processed_reviews
 
 def transform_reviews(dataset):
     metadata = dataset["metadata"]
@@ -148,35 +149,21 @@ if __name__ == "__main__":
     dataset = load_dataset(data_path)
 
     if dataset is not None:
+        appid = dataset["metadata"]["appid"]
         df = transform_reviews(dataset)
         quality_report = validate_reviews(df)
         df = engineer_features(df)
-        
-        print(df.shape)
-        print(df["player_experience"].value_counts())
-        print(df["player_experience"].isna().sum())
 
-        '''
-        print(
-            "Data Quality Report\n",
-            "-" * 25, "\n",
-            f"Duplicate review IDs: {quality_report["duplicate"]}\n",
-            f"Empty Reviews: {quality_report["empty"]}\n",
-            f"Negative total playtime: {quality_report["negative_playtime"]}\n",
-            f"Negaive playtime at review: {quality_report['negative_playtime_review']}\n",
-            f"Negative helpful votes: {quality_report['negative_helpful_votes']}\n",
-            f"Invalid timestamp order: {quality_report['Invalid_timestamp_order']}\n"
-        )
+        file_path = save_processed_reviews(df, appid)
 
-        print(df.dtypes)
-        print(df[["created_at", "updated_at", "last_played_at"]].head())
-        print(df.isna().sum())
+        if file_path is not None:
+            file = pd.read_parquet(path=file_path)
 
-        print(df["has_review_text"].value_counts())
-        '''
+            print(f"DataFrames match: {file.equals(df)}")
 
-        
+        else:
+            print("Data file did not save")
+
     else:
-        print("Error: Failed to load data")
+        print("dataset did not load")
 
-    
