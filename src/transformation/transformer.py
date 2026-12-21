@@ -1,6 +1,7 @@
 import pandas as pd
 from src.transformation.loader import load_dataset
 from src.transformation.validator import validate_reviews
+from src.transformation.features import engineer_features
 
 def transform_reviews(dataset):
     metadata = dataset["metadata"]
@@ -149,7 +150,13 @@ if __name__ == "__main__":
     if dataset is not None:
         df = transform_reviews(dataset)
         quality_report = validate_reviews(df)
+        df = engineer_features(df)
+        
+        print(df.shape)
+        print(df["player_experience"].value_counts())
+        print(df["player_experience"].isna().sum())
 
+        '''
         print(
             "Data Quality Report\n",
             "-" * 25, "\n",
@@ -166,6 +173,7 @@ if __name__ == "__main__":
         print(df.isna().sum())
 
         print(df["has_review_text"].value_counts())
+        '''
 
         
     else:
