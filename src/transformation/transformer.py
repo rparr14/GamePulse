@@ -140,7 +140,7 @@ def transform_reviews(dataset):
         .str.strip()
     )
 
-    df['has_review_text'] = df['cleaned_review_text'] != ''
+    df['has_review_text'] = (df['cleaned_review_text'] != '').astype("boolean")
 
     return df
 

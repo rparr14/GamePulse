@@ -33,7 +33,7 @@ def engineer_features(df):
     df_copy["review_edited"] = df_copy["created_at"] < df_copy["updated_at"]
 
     bins = [0,2,20,100,500,float("inf")]
-    lables = ["new", "beginner", "experienced", "verteran", "dedicated"]
+    lables = ["new", "beginner", "experienced", "veteran", "dedicated"]
 
     df_copy["player_experience"] = pd.cut(
         df_copy["playtime_at_review_hours"],
@@ -42,7 +42,7 @@ def engineer_features(df):
         right=False
     )
 
-    df_copy["review_data"] = df_copy["created_at"].dt.date
+    df_copy["review_date"] = df_copy["created_at"].dt.date
 
     hardware_columns = [
         "cpu_name",
