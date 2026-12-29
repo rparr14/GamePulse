@@ -13,9 +13,9 @@ def test_successful_feature_engineering(sample_dataset):
     rows, cols = df_copy.shape
 
     assert rows == 3
-    assert cols == 39
+    assert cols == 40
 
-    assert df.shape[1] == 29
+    assert df.shape[1] == 30
 
 def test_invlaid_input_type():
     invalid_input = []

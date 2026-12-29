@@ -17,7 +17,8 @@ def test_sucessful_validation(sample_dataset):
             "recommended": 0,
             "created_at": 0,
             "updated_at": 0,
-            "language": 0
+            "language": 0,
+            "collected_at": 0
         },
         "duplicate": 0,
         "empty": 1,
@@ -56,7 +57,8 @@ def test_missing_essential_values(sample_dataset):
         "recommended": 0,
         "created_at": 0,
         "updated_at": 0,
-        "language": 1
+        "language": 1,
+        "collected_at": 0
     }
 
     df.loc[0, "review_text"] = pd.NA

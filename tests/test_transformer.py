@@ -10,7 +10,7 @@ def test_successful_transformation(sample_dataset):
     rows, cols = df.shape
 
     assert rows == 3
-    assert cols == 29
+    assert cols == 30
 
 def test_column_schema(sample_dataset):
     df = transform_reviews(sample_dataset)
@@ -44,7 +44,8 @@ def test_column_schema(sample_dataset):
         "written_during_early_access",
         "funny_votes",
         "cleaned_review_text",
-        "has_review_text"
+        "has_review_text",
+        "collected_at"
     ]
 
     assert df.columns.tolist() == expected_columns

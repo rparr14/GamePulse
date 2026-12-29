@@ -142,6 +142,8 @@ def transform_reviews(dataset):
 
     df['has_review_text'] = (df['cleaned_review_text'] != '').astype("boolean")
 
+    df['collected_at'] = pd.to_datetime(metadata["collected_at"], utc=True)
+
     return df
 
 if __name__ == "__main__":

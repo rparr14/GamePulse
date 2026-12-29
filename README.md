@@ -15,31 +15,34 @@ GamePulse is a player feedback intelligence and predictive analytics platform de
 
 ## Current Features
 
-- Steam review API integration.
-- Reusable, parameterized data extraction functions.
-- HTTP request validation and exception handling.
-- Support for multiple Steam games.
-- Configurable review batch sizes.
-- Raw JSON data storage.
-- Automated cursor-based pagination for large-scale review collection.
-- Dynamic batch sizing and configurable rate limiting.
-- Selective HTTP retries with exponential backoff.
+### Data Extraction
+- Steam review API integration with reusable, parameterized extraction functions and multi-game support.
+- Automated cursor-based pagination, dynamic batch sizing, and configurable rate limiting.
+- HTTP request validation, exception handling, and selective retries with exponential backoff.
 - Hash-based review deduplication.
-- Real-time progress tracking, collection rates, and estimated completion times.
-- Timestamped dataset storage with metadata and collection statistics.
-- Automated unit testing using pytest, mocking, and fixtures.
-- File-writing exception handling.
-- Nested JSON flattening into structured Pandas DataFrames.
-- Column organization and schema standardization.
-- Nullable data types and UTC timestamp conversion.
-- Data quality validation and reporting.
-- Removal of Steam user identifiers from processed datasets.
+- Real-time collection progress, throughput, and estimated completion times.
+- Versioned raw JSON storage with dataset metadata and collection statistics.
+
+### Data Transformation
+- Nested JSON flattening, schema standardization, and nullable data types.
+- Data quality validation, reporting, and UTC timestamp conversion.
 - Review text cleaning while preserving original content.
-- Preservation of optional hardware information.
+- Removal of Steam user identifiers and preservation of optional hardware information.
 - Feature engineering for player behavior and review analytics.
-- Versioned Parquet storage with Zstandard compression.
-- Parquet round-trip data integrity verification.
-- 53 passing automated tests.
+- Versioned Parquet storage with Zstandard compression and round-trip data integrity verification.
+
+### Database Integration
+- Persistent DuckDB analytical database.
+- Relational database schema with primary and foreign key constraints.
+- Parameterized SQL queries and direct Parquet ingestion.
+- Idempotent database initialization, schema migrations, and historical timestamp backfilling.
+- Incremental ingestion with timestamp-aware upserts and outdated record rejection.
+- Automated reporting of inserted, updated, and skipped records.
+
+### Software Reliability
+- 72 passing automated unit and integration tests using pytest, mocking, and fixtures.
+- Data validation, file-writing exception handling, and database constraint enforcement.
+- Database persistence and ingestion idempotency testing.
 
 ## Technologies
 
@@ -54,6 +57,8 @@ GamePulse is a player feedback intelligence and predictive analytics platform de
 - Apache Parquet
 - PyArrow
 - Zstandard
+- DuckDB
+- SQL
 
 ## Installation
 
@@ -107,10 +112,9 @@ Run the automated test suite:
 python -m pytest -v
 ```
 
-The current test suite contains 12 passing tests covering API requests,
-retry behavior, deduplication, file storage, metadata, and exception handling.
-
-The expanded test suite includes 53 passing automated tests covering both the extraction and transformation pipelines.
+The current test suite contains 72 passing automated tests covering
+the extraction, transformation, feature engineering, storage, and
+database integration pipelines.
 
 | Module | Passing Tests |
 |---|---:|
@@ -120,7 +124,29 @@ The expanded test suite includes 53 passing automated tests covering both the ex
 | Validator | 9 |
 | Feature engineering | 10 |
 | Processed storage | 7 |
-| **Total** | **53** |
+| Database connection | 2 |
+| Database schema | 6 |
+| Database ingestion | 11 |
+| **Total** | **72** |
+
+### Database Integration
+
+Initialize the persistent DuckDB database:
+
+```bash
+python -m src.database.schema
+```
+
+Ingest processed Parquet review datasets:
+
+```bash
+python -m src.database.ingestion
+```
+
+The database is stored in `data/database/gamepulse.duckdb`.
+
+Review ingestion supports duplicate prevention, timestamp-aware
+updates, outdated record rejection, and ingestion reporting.
 
 ## Performance Benchmark
 
@@ -139,57 +165,64 @@ Initial large-scale data collection benchmark using Helldivers 2:
 Results represent a single live API collection benchmark.
 Performance may vary depending on network conditions and API availability.
 
-### Data Transformation Benchmark
+### Database Integration Benchmark
+Following database integration, collection timestamp tracking was
+introduced, expanding the standardized schema to 30 columns and
+the final analytical schema to 40 columns.
 
 | Metric | Result |
 |---|---:|
-| Reviews processed | 10,000 |
-| Standardized columns | 29 |
-| Engineered features | 10 |
-| Final columns | 39 |
-| Reviews containing usable text | 9,980 |
-| Empty reviews | 20 |
-| Reviews containing hardware information | 1,433 |
-| Missing essential values | 0 |
-| Duplicate review IDs | 0 |
-| Invalid timestamp order | 0 |
-| Parquet round-trip verification | Passed |
-
-Empty reviews are preserved for statistical analysis and flagged for downstream text analysis.
+| Reviews ingested | 10,000 |
+| Unique review IDs | 10,000 |
+| Database columns | 40 |
+| Populated collection timestamps | 10,000 |
+| Collection timestamp completeness | 100% |
+| Duplicate records after repeated ingestion | 0 |
+| Database tests | 19 |
+| Total passing automated tests | 72 |
+| Full test suite execution time | 8.37 seconds |
 
 ## Development Progress
 
+### Data Engineering
 - [x] Project planning and architecture
 - [x] Development environment setup
 - [x] Steam API integration
-- [x] Basic data extraction and storage
-- [x] Automated pagination
-- [x] Dynamic batch sizing and rate limiting
-- [x] Retry logic and exponential backoff
-- [x] Review deduplication
-- [x] Collection progress and performance monitoring
-- [x] Versioned dataset storage and metadata
-- [x] Extraction and storage unit testing
+- [x] Automated pagination, rate limiting, and retry logic
+- [x] Review deduplication and performance monitoring
+- [x] Versioned raw dataset storage and metadata
 - [x] Large-scale collection of 10,000 reviews
 - [x] Data transformation and cleaning
-- [x] JSON dataset loading
-- [x] Nested JSON flattening
-- [x] Schema standardization
-- [x] Data type conversion
-- [x] Data quality validation
-- [x] Review text cleaning
+- [x] Schema standardization and data quality validation
 - [x] Feature engineering
-- [x] Compressed Parquet storage
-- [x] Round-trip data integrity verification
-- [x] Transformation pipeline unit testing
-- [x] Full test suite verification (53 passing tests)
-- [ ] SQL database integration
+- [x] Compressed Parquet storage and data integrity verification
+- [x] SQL database integration
+- [x] Relational database schema design
+- [x] Schema migration and timestamp backfilling
+- [x] Incremental ingestion and timestamp-aware upserts
+- [x] Database ingestion reporting
+- [x] Automated unit and integration testing (72 passing tests)
+
+### Data Analytics
+- [ ] Advanced SQL analytics
 - [ ] Exploratory data analysis
+- [ ] Player satisfaction trends and segmentation
+- [ ] Hardware performance analysis
+- [ ] Game update impact analysis
 - [ ] Interactive dashboard
+
+### Artificial Intelligence and Machine Learning
 - [ ] Natural language processing
+- [ ] Topic extraction and classification
+- [ ] Emerging player concern detection
 - [ ] AI-powered recommendations
 - [ ] Predictive modeling
+- [ ] Automated developer reports
+
+### Deployment
 - [ ] Application deployment
+- [ ] Performance optimization
+- [ ] Final documentation
 
 ## Project Status
 

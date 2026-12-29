@@ -11,7 +11,8 @@ def validate_reviews(df):
         "language",
         "playtime_total_minutes",
         "playtime_at_review_minutes",
-        "helpful_votes"
+        "helpful_votes",
+        "collected_at"
     }
 
     if not isinstance(df, pd.DataFrame):
@@ -32,7 +33,8 @@ def validate_reviews(df):
     "recommended",
     "created_at",
     "updated_at",
-    "language"
+    "language",
+    "collected_at"
 ]
 
     missing_values = df[essential_columns].isna().sum().to_dict()
