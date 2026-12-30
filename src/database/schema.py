@@ -1,5 +1,6 @@
 import duckdb
 from src.database.connection import get_connection
+from src.analytics.views import initialize_views
 
 def initialize_database(conn: duckdb.DuckDBPyConnection):
     conn.execute("""
@@ -59,6 +60,8 @@ def initialize_database(conn: duckdb.DuckDBPyConnection):
         ALTER TABLE reviews
         ADD COLUMN IF NOT EXISTS collected_at TIMESTAMPTZ;
     """)
+
+    initialize_views(conn)
 
 if __name__ == "__main__":
     with get_connection() as conn:

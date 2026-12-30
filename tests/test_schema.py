@@ -8,7 +8,12 @@ def test_table_creation(tmp_path):
     with get_connection(tmp_path) as conn:
         initialize_database(conn)
 
-        tables = conn.execute("SHOW TABLES").fetchall()
+        tables = conn.execute("""
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = 'main'
+                AND table_type = 'BASE TABLE'
+        """).fetchall()
 
         assert ("games",) in tables
         assert ("reviews",) in tables
@@ -25,7 +30,12 @@ def test_schema_idempotency(tmp_path):
 
         initialize_database(conn)
 
-        tables = conn.execute("SHOW TABLES").fetchall()
+        tables = conn.execute("""
+            SELECT table_name
+            FROM information_schema.tables
+            WHERE table_schema = 'main'
+                AND table_type = 'BASE TABLE'
+        """).fetchall()
         assert len(tables) == 2
 
         games = conn.execute("SELECT COUNT(*) FROM games").fetchone()[0]

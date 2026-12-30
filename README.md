@@ -39,8 +39,17 @@ GamePulse is a player feedback intelligence and predictive analytics platform de
 - Incremental ingestion with timestamp-aware upserts and outdated record rejection.
 - Automated reporting of inserted, updated, and skipped records.
 
+### Data Analytics
+- Reusable, parameterized SQL analytical queries.
+- Game-level review metrics and recommendation percentages.
+- Player experience segmentation and playtime analysis.
+- Date-filtered review trends and seven-day rolling statistics.
+- Hardware-based review analysis with minimum sample thresholds.
+- Ranked review retrieval with recommendation filtering.
+- Reusable SQL views that reflect underlying data changes.
+
 ### Software Reliability
-- 72 passing automated unit and integration tests using pytest, mocking, and fixtures.
+- 88 passing automated unit and integration tests using pytest, mocking, and fixtures.
 - Data validation, file-writing exception handling, and database constraint enforcement.
 - Database persistence and ingestion idempotency testing.
 
@@ -108,13 +117,11 @@ Processed datasets are stored as compressed, timestamped Parquet files in the `d
 
 Run the automated test suite:
 
-```bash
-python -m pytest -v
-```
+    python -m pytest -v
 
-The current test suite contains 72 passing automated tests covering
-the extraction, transformation, feature engineering, storage, and
-database integration pipelines.
+The automated test suite contains 88 passing tests covering
+data extraction, transformation, database integration,
+and analytical queries.
 
 | Module | Passing Tests |
 |---|---:|
@@ -127,7 +134,8 @@ database integration pipelines.
 | Database connection | 2 |
 | Database schema | 6 |
 | Database ingestion | 11 |
-| **Total** | **72** |
+| Data analytics | 16 |
+| **Total** | **88** |
 
 ### Database Integration
 
@@ -147,6 +155,19 @@ The database is stored in `data/database/gamepulse.duckdb`.
 
 Review ingestion supports duplicate prevention, timestamp-aware
 updates, outdated record rejection, and ingestion reporting.
+
+### Data Analytics
+
+Run the analytical query module:
+
+    python -m src.analytics.queries
+
+The analytics layer supports game-level statistics,
+player experience segmentation, daily and rolling review trends,
+hardware breakdowns, and ranked player feedback.
+
+Analytical queries return Pandas DataFrames for downstream
+visualization, reporting, and statistical analysis.
 
 ## Performance Benchmark
 
@@ -201,13 +222,13 @@ the final analytical schema to 40 columns.
 - [x] Schema migration and timestamp backfilling
 - [x] Incremental ingestion and timestamp-aware upserts
 - [x] Database ingestion reporting
-- [x] Automated unit and integration testing (72 passing tests)
+- [x] Automated unit and integration testing (88 passing tests)
 
 ### Data Analytics
-- [ ] Advanced SQL analytics
+- [x] Advanced SQL analytics
 - [ ] Exploratory data analysis
-- [ ] Player satisfaction trends and segmentation
-- [ ] Hardware performance analysis
+- [x] Player satisfaction trends and segmentation
+- [x] Hardware-based player satisfaction analysis
 - [ ] Game update impact analysis
 - [ ] Interactive dashboard
 
@@ -223,7 +244,6 @@ the final analytical schema to 40 columns.
 - [ ] Application deployment
 - [ ] Performance optimization
 - [ ] Final documentation
-
 ## Project Status
 
 Currently in active development.
